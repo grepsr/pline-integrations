@@ -19,7 +19,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://pline.ai"
-"API reference" = "https://github.com/grepsr/pline.ai/blob/main/mcp-server/docs/reference.md"
+Documentation = "https://apidocs.pline.ai/"
+Repository = "https://github.com/grepsr/pline-integrations"
+Source = "https://github.com/grepsr/pline-integrations/tree/main/llamaindex/python"
+Issues = "https://github.com/grepsr/pline-integrations/issues"
 
 [dependency-groups]
 dev = [
