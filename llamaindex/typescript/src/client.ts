@@ -10,7 +10,7 @@
  * Request options are passed through unchanged, in the casing the API expects
  * (snake_case for /scrape, /batch/scrape and /serp; camelCase for /crawl and /map).
  * The API rejects unknown fields with a 422 naming the field, so the client does not
- * duplicate that validation. Mirrors the Python package's PlineClient.
+ * duplicate that validation. Mirrors the Python packages' PlineClient.
  */
 
 import { unzipSync } from "fflate";
@@ -18,7 +18,7 @@ import { unzipSync } from "fflate";
 export const DEFAULT_BASE_URL = "https://apix.pline.ai/v1";
 /** Seconds. /scrape has a ~300s server-side budget. */
 export const DEFAULT_TIMEOUT = 360;
-/** Identifies TypeScript-package traffic in pline.ai logs (Python sends llama-index-readers-pline). */
+/** Identifies this package's traffic in pline.ai logs. */
 export const USER_AGENT = "llamaindex-readers-pline-ts";
 const TERMINAL_JOB_STATUSES = new Set(["completed", "failed", "cancelled"]);
 const RETRY_STATUSES = new Set([429, 503]);

@@ -1,0 +1,67 @@
+{
+  "name": "langchain-pline",
+  "version": "0.1.0",
+  "description": "LangChain.js integration for pline.ai: a document loader and agent tools to scrape, batch scrape, crawl, map and search the web",
+  "license": "MIT",
+  "author": "Grepsr",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "langchain",
+    "langchainjs",
+    "document-loader",
+    "tools",
+    "agents",
+    "pline",
+    "web",
+    "scraper",
+    "crawler",
+    "search",
+    "rag"
+  ],
+  "homepage": "https://pline.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grepsr/pline-integrations.git",
+    "directory": "langchain/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/grepsr/pline-integrations/issues"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@langchain/core": "^1.0.0"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@langchain/core": "^1.5.5",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

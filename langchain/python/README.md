@@ -204,7 +204,7 @@ uv run pytest                                     # unit tests, HTTP mocked
 PLINE_API_KEY=... uv run pytest -m integration    # live tests, LangChain standard tool tests
 uv run ruff check . && uv run ruff format --check .
 uv run mypy langchain_pline
-python3 ../../scripts/check_python_client_sync.py # client.py must match the LlamaIndex package's
+python3 ../../scripts/check_client_sync.py # client.py must match the LlamaIndex package's
 ```
 
 `langchain_pline/client.py` is shared with `llamaindex/python` as a copy (only `USER_AGENT` differs);
