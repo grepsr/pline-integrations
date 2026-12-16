@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-pline"
+version = "0.1.0"
+description = "LangChain integration for pline.ai: a document loader and agent tools to scrape, batch scrape, crawl, map and search the web"
+authors = [{name = "Grepsr"}]
+requires-python = ">=3.11,<4.0"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["langchain", "document-loader", "tools", "pline", "web", "scraper", "crawler", "search"]
+dependencies = [
+    "httpx>=0.27,<1",
+    "langchain-core>=1.0,<2.0",
+]
+
+[project.urls]
+Homepage = "https://pline.ai"
+Documentation = "https://apidocs.pline.ai/"
+Repository = "https://github.com/grepsr/pline-integrations"
+Source = "https://github.com/grepsr/pline-integrations/tree/main/langchain/python"
+Issues = "https://github.com/grepsr/pline-integrations/issues"
+
+[dependency-groups]
+dev = [
+    "langchain-tests==1.2.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.7",
+]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_pline/", "README.md", "LICENSE"]
+
+[tool.hatch.build.targets.wheel]
+include = ["langchain_pline/"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["build", "examples", ".venv"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: calls the live pline.ai API (needs PLINE_API_KEY)"]
+addopts = "-m 'not integration'"
