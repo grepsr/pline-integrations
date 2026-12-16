@@ -18,7 +18,8 @@ export PLINE_BASE_URL=https://apix.pline.ai/v1
 ## Usage
 
 `PlineReader` supports the same five operations as the pline.ai MCP server. Pick one with `mode`
-and pass exactly one of `url`, `urls` or `query` to `load_data`.
+and pass exactly one of `url`, `urls` or `query` to `load_data`, or a single value without a
+keyword: it is the URL in every mode except `search`, where it is the query.
 
 | `mode` | Input | Endpoint | Documents |
 |---|---|---|---|
@@ -32,7 +33,8 @@ and pass exactly one of `url`, `urls` or `query` to `load_data`.
 from llama_index.readers.pline import PlineReader
 
 # One page as Markdown (the default output for scrape / batch_scrape)
-docs = PlineReader().load_data(url="https://example.com/pricing")
+docs = PlineReader().load_data("https://example.com/pricing")
+# ...the same as load_data(url="https://example.com/pricing")
 
 # A JavaScript-heavy page, fetched from the US
 reader = PlineReader(params={"js_render": True, "geolocation": "US"})
@@ -55,9 +57,9 @@ docs = PlineReader(mode="map", params={"limit": 500}).load_data(
     url="https://example.com"
 )
 
-# Web search
+# Web search: in search mode a value without a keyword is the query
 docs = PlineReader(mode="search", params={"num_results": 5, "mode": "fast"}).load_data(
-    query="vector database benchmarks"
+    "vector database benchmarks"
 )
 ```
 

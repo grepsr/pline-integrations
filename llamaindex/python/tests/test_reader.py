@@ -32,6 +32,31 @@ def test_requires_exactly_one_input() -> None:
 
 
 @respx.mock
+def test_positional_input_is_the_url_outside_search_mode() -> None:
+    route = respx.post(f"{BASE}/scrape").respond(
+        json={"status": 200, "data": {"markdown": "# Hi"}}
+    )
+    docs = PlineReader().load_data("https://example.com")
+    assert json.loads(route.calls.last.request.content)["url"] == "https://example.com"
+    assert docs[0].doc_id == "https://example.com"
+
+
+@respx.mock
+def test_positional_input_is_the_query_in_search_mode() -> None:
+    route = respx.get(f"{BASE}/serp").respond(json={"organic": []})
+    PlineReader(mode="search").load_data("best pizza")
+    assert route.calls.last.request.url.params["query"] == "best pizza"
+    # url= still means a URL, so it is rejected in search mode as before.
+    with pytest.raises(ValueError, match="requires query"):
+        PlineReader(mode="search").load_data(url="best pizza")
+
+
+def test_positional_input_cannot_be_combined_with_keywords() -> None:
+    with pytest.raises(ValueError, match="Exactly one"):
+        PlineReader().load_data("https://a.com", url="https://b.com")
+
+
+@respx.mock
 def test_scrape_mode() -> None:
     route = respx.post(f"{BASE}/scrape").respond(
         json={

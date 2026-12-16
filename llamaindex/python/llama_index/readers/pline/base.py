@@ -70,7 +70,7 @@ class PlineReader(BasePydanticReader):
             from llama_index.readers.pline import PlineReader
 
             reader = PlineReader(mode="scrape", params={"output": ["markdown"]})
-            docs = reader.load_data(url="https://example.com")
+            docs = reader.load_data("https://example.com")  # same as url=...
 
     """
 
@@ -120,6 +120,9 @@ class PlineReader(BasePydanticReader):
 
     def lazy_load_data(
         self,
+        source: str | None = None,
+        /,
+        *,
         url: str | None = None,
         query: str | None = None,
         urls: list[str] | None = None,
@@ -127,10 +130,20 @@ class PlineReader(BasePydanticReader):
         """Load Documents from pline.ai.
 
         Pass exactly one of:
+            source: positional shorthand for the mode's main input: the URL in scrape,
+                batch_scrape, crawl and map mode, the query in search mode.
             url: page (scrape), seed URL (crawl) or site (map).
             query: search query (search mode).
             urls: URLs to scrape (scrape or batch_scrape mode).
         """
+        if source is not None:
+            if any(x is not None for x in (url, query, urls)):
+                raise ValueError("Exactly one of url, query, or urls must be provided.")
+            if self.mode == "search":
+                query = source
+            else:
+                url = source
+
         if sum(x is not None for x in (url, query, urls)) != 1:
             raise ValueError("Exactly one of url, query, or urls must be provided.")
 
