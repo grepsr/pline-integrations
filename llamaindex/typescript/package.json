@@ -1,0 +1,64 @@
+{
+  "name": "llamaindex-readers-pline",
+  "version": "0.1.0",
+  "description": "LlamaIndex.TS reader for the pline.ai web data API: scrape, batch scrape, crawl, map and search",
+  "license": "MIT",
+  "author": "Grepsr",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "llamaindex",
+    "llamaindex-ts",
+    "reader",
+    "pline",
+    "web",
+    "scraper",
+    "crawler",
+    "search",
+    "rag"
+  ],
+  "homepage": "https://pline.ai",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grepsr/pline-integrations.git",
+    "directory": "llamaindex/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/grepsr/pline-integrations/issues"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "@llamaindex/core": "^0.6.0"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@llamaindex/core": "^0.6.23",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
