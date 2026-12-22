@@ -102,7 +102,7 @@ const retriever = vectorStore.asRetriever(3);
 await retriever.invoke("What plans are offered?");
 ```
 
-See [`examples/rag.ts`](examples/rag.ts) for a complete runnable example with local embeddings.
+See [`examples/rag.ts`](https://github.com/grepsr/pline-integrations/blob/main/langchain/typescript/examples/rag.ts) for a complete runnable example with local embeddings.
 
 ### Loader options
 

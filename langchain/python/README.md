@@ -102,7 +102,7 @@ retriever = vector_store.as_retriever(search_kwargs={"k": 3})
 retriever.invoke("What plans are offered?")
 ```
 
-See [`examples/rag.py`](examples/rag.py) for a complete runnable example with local embeddings.
+See [`examples/rag.py`](https://github.com/grepsr/pline-integrations/blob/main/langchain/python/examples/rag.py) for a complete runnable example with local embeddings.
 
 ### Loader options
 

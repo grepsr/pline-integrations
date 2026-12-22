@@ -98,7 +98,7 @@ pipeline = IngestionPipeline(
 nodes = pipeline.run()  # run again later: only new or changed pages are re-embedded
 ```
 
-See [`examples/rag_pipeline.py`](examples/rag_pipeline.py) for a complete runnable example.
+See [`examples/rag_pipeline.py`](https://github.com/grepsr/pline-integrations/blob/main/llamaindex/python/examples/rag_pipeline.py) for a complete runnable example.
 
 `aload_data` / `alazy_load_data` work too (LlamaIndex runs the sync reader in a thread).
 

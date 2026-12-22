@@ -107,7 +107,7 @@ const pipeline = new IngestionPipeline({
 const nodes = await pipeline.run(); // run again later: unchanged pages are skipped
 ```
 
-See [`examples/rag.ts`](examples/rag.ts) for a complete runnable example with local embeddings.
+See [`examples/rag.ts`](https://github.com/grepsr/pline-integrations/blob/main/llamaindex/typescript/examples/rag.ts) for a complete runnable example with local embeddings.
 
 ## Options
 
