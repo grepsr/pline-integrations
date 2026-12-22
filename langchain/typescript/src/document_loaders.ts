@@ -1,7 +1,7 @@
 /** pline.ai document loader for LangChain.js. Mirrors the LangChain Python package's PlineLoader. */
 
-import { BaseDocumentLoader } from "@langchain/core/document_loaders/base";
-import { Document } from "@langchain/core/documents";
+import { BaseDocumentLoader } from '@langchain/core/document_loaders/base';
+import { Document } from '@langchain/core/documents';
 
 import {
   PlineClient,
@@ -9,31 +9,31 @@ import {
   artifactUrls,
   type PlineOptions,
   type PlineResponse,
-} from "./client.js";
+} from './client.js';
 
-export type PlineMode = "scrape" | "batch_scrape" | "crawl" | "map" | "search";
-const MODES: readonly PlineMode[] = ["scrape", "batch_scrape", "crawl", "map", "search"];
+export type PlineMode = 'scrape' | 'batch_scrape' | 'crawl' | 'map' | 'search';
+const MODES: readonly PlineMode[] = ['scrape', 'batch_scrape', 'crawl', 'map', 'search'];
 
 /** Preferred order when a response carries several formats. */
-const TEXT_KEYS = ["markdown", "clean_markdown", "clean_html", "html_body", "html"] as const;
-const CRAWL_FORMATS = ["markdown", "clean_html", "html", "links"] as const;
+const TEXT_KEYS = ['markdown', 'clean_markdown', 'clean_html', 'html_body', 'html'] as const;
+const CRAWL_FORMATS = ['markdown', 'clean_html', 'html', 'links'] as const;
 /**
  * Per-request fields: they differ on every call for the same page, so they are only added with
  * includeRequestMetadata. LangChain's indexing API hashes metadata, so keeping them would make every
  * page look changed on every run.
  */
 const VOLATILE_METADATA = new Set([
-  "request_id",
-  "session_id",
-  "credits_used",
-  "job_id",
-  "site_tier",
-  "proxy_tier",
-  "file",
-  "screenshot",
+  'request_id',
+  'session_id',
+  'credits_used',
+  'job_id',
+  'site_tier',
+  'proxy_tier',
+  'file',
+  'screenshot',
 ]);
 /** Modes whose Documents hold a page's content; their id is the bare URL. */
-const PAGE_MODES = new Set<PlineMode>(["scrape", "batch_scrape", "crawl"]);
+const PAGE_MODES = new Set<PlineMode>(['scrape', 'batch_scrape', 'crawl']);
 
 export interface PlineLoaderOptions {
   /** "scrape" (default), "batch_scrape", "crawl", "map" or "search". */
@@ -101,22 +101,24 @@ export class PlineLoader extends BaseDocumentLoader {
    */
   constructor(input: string | PlineLoaderParams, options: PlineLoaderOptions = {}) {
     super();
-    const params: PlineLoaderParams = typeof input === "string" ? { ...options } : { ...input };
-    const mode = params.mode ?? "scrape";
+    const params: PlineLoaderParams = typeof input === 'string' ? { ...options } : { ...input };
+    const mode = params.mode ?? 'scrape';
     if (!MODES.includes(mode)) {
-      throw new Error(`Unknown mode ${JSON.stringify(mode)}; use one of ${MODES.join(", ")}.`);
+      throw new Error(`Unknown mode ${JSON.stringify(mode)}; use one of ${MODES.join(', ')}.`);
     }
-    if (typeof input === "string") {
-      if (mode === "search") params.query = input;
+    if (typeof input === 'string') {
+      if (mode === 'search') params.query = input;
       else params.url = input;
     }
     const { url, urls, query } = params;
     if ([url, urls, query].filter((x) => x !== undefined && x !== null).length !== 1) {
-      throw new Error("Exactly one of url, query, or urls must be provided.");
+      throw new Error('Exactly one of url, query, or urls must be provided.');
     }
-    if (mode === "search" && query == null) throw new Error("search mode requires query.");
-    if (mode !== "search" && query != null) throw new Error(`${mode} mode takes url or urls, not query.`);
-    if ((mode === "crawl" || mode === "map") && url == null) throw new Error(`${mode} mode requires url.`);
+    if (mode === 'search' && query == null) throw new Error('search mode requires query.');
+    if (mode !== 'search' && query != null)
+      throw new Error(`${mode} mode takes url or urls, not query.`);
+    if ((mode === 'crawl' || mode === 'map') && url == null)
+      throw new Error(`${mode} mode requires url.`);
 
     this.url = url ?? undefined;
     this.urls = urls ? [...urls] : undefined;
@@ -126,7 +128,8 @@ export class PlineLoader extends BaseDocumentLoader {
     this.pollInterval = params.pollInterval ?? 5;
     this.waitTimeout = params.waitTimeout === undefined ? 3600 : params.waitTimeout;
     this.includeRequestMetadata = params.includeRequestMetadata ?? false;
-    this.client = params.client ?? new PlineClient({ apiKey: params.apiKey, baseUrl: params.baseUrl });
+    this.client =
+      params.client ?? new PlineClient({ apiKey: params.apiKey, baseUrl: params.baseUrl });
   }
 
   /** Load all Documents. */
@@ -139,19 +142,19 @@ export class PlineLoader extends BaseDocumentLoader {
   /** Yield Documents one at a time. */
   async *lazyLoad(): AsyncGenerator<Document> {
     switch (this.mode) {
-      case "search":
+      case 'search':
         yield* this.search(this.query!);
         return;
-      case "scrape":
+      case 'scrape':
         for (const target of this.urls ?? [this.url!]) yield await this.scrape(target);
         return;
-      case "batch_scrape":
+      case 'batch_scrape':
         yield* this.batchScrape(this.urls ?? [this.url!]);
         return;
-      case "crawl":
+      case 'crawl':
         yield* this.crawl(this.url!);
         return;
-      case "map":
+      case 'map':
         yield* this.map(this.url!);
         return;
     }
@@ -159,7 +162,7 @@ export class PlineLoader extends BaseDocumentLoader {
 
   // ------------------------------------------------------------------ modes
   private async scrape(url: string): Promise<Document> {
-    const response = await this.client.scrape(url, { output: ["markdown"], ...this.params });
+    const response = await this.client.scrape(url, { output: ['markdown'], ...this.params });
     const targetStatus = response.status;
     if (isErrorStatus(targetStatus)) {
       throw new PlineError(
@@ -171,10 +174,10 @@ export class PlineLoader extends BaseDocumentLoader {
     if (!Object.values(data).some(Boolean)) {
       console.warn(
         `pline.ai returned no content for ${url}; if the page is client-rendered, ` +
-          "retry with params: { js_render: true }",
+          'retry with params: { js_render: true }',
       );
     }
-    return this.document(textFrom(data), "scrape", {
+    return this.document(textFrom(data), 'scrape', {
       url,
       final_url: response.final_url,
       status: targetStatus,
@@ -191,16 +194,18 @@ export class PlineLoader extends BaseDocumentLoader {
   private async *batchScrape(urls: string[]): AsyncGenerator<Document> {
     const job = await this.client.batchScrape(
       urls,
-      { output: ["markdown"], ...this.params },
+      { output: ['markdown'], ...this.params },
       { pollInterval: this.pollInterval, waitTimeout: this.waitTimeout },
     );
     for (const row of await this.client.batchResults(job)) {
       // A target 404 comes back as success=true with status=404; skip those too.
       if (!row.success || isErrorStatus(row.status)) {
-        console.warn(`pline.ai batch item skipped for ${row.url}: status=${row.status} error=${row.error ?? null}`);
+        console.warn(
+          `pline.ai batch item skipped for ${row.url}: status=${row.status} error=${row.error ?? null}`,
+        );
         continue;
       }
-      yield this.document(textFrom(row), "batch_scrape", {
+      yield this.document(textFrom(row), 'batch_scrape', {
         url: row.url,
         final_url: row.finalUrl,
         status: row.status,
@@ -229,7 +234,7 @@ export class PlineLoader extends BaseDocumentLoader {
         console.warn(`pline.ai crawl page skipped: ${page.url} status=${status}`);
         continue;
       }
-      yield this.document(page.content, "crawl", {
+      yield this.document(page.content, 'crawl', {
         url: page.url,
         title: pageMeta.title,
         description: pageMeta.description,
@@ -244,12 +249,12 @@ export class PlineLoader extends BaseDocumentLoader {
   private async *map(url: string): AsyncGenerator<Document> {
     const response = await this.client.map(url, this.params);
     for (const raw of response.links ?? []) {
-      const link: PlineResponse = typeof raw === "string" ? { url: raw } : raw;
-      const text = ["title", "description", "url"]
+      const link: PlineResponse = typeof raw === 'string' ? { url: raw } : raw;
+      const text = ['title', 'description', 'url']
         .filter((k) => link[k])
         .map((k) => String(link[k]))
-        .join("\n");
-      yield this.document(text, "map", {
+        .join('\n');
+      yield this.document(text, 'map', {
         url: link.url,
         title: link.title,
         description: link.description,
@@ -263,11 +268,11 @@ export class PlineLoader extends BaseDocumentLoader {
     for (const result of (response.organic ?? []) as PlineResponse[]) {
       const text =
         textFrom(result) ||
-        ["title", "snippet"]
+        ['title', 'snippet']
           .filter((k) => result[k])
           .map((k) => String(result[k]))
-          .join("\n\n");
-      yield this.document(text, "search", {
+          .join('\n\n');
+      yield this.document(text, 'search', {
         url: result.link,
         title: result.title,
         snippet: result.snippet,
@@ -290,7 +295,7 @@ export class PlineLoader extends BaseDocumentLoader {
     // LangChain convention: `source` is the document's origin (here, the page URL).
     const ordered = url ? { source: url, mode, ...clean } : { mode, ...clean };
     return new Document({
-      pageContent: text || "",
+      pageContent: text || '',
       metadata: ordered,
       // Stable id so vector stores / the indexing API upsert instead of duplicate.
       ...(url ? { id: PAGE_MODES.has(mode) ? url : `pline-${mode}:${url}` } : {}),
@@ -299,15 +304,15 @@ export class PlineLoader extends BaseDocumentLoader {
 }
 
 function isErrorStatus(status: unknown): boolean {
-  return typeof status === "number" && Number.isInteger(status) && status >= 400;
+  return typeof status === 'number' && Number.isInteger(status) && status >= 400;
 }
 
 function textFrom(data: PlineResponse): string {
   for (const key of TEXT_KEYS) {
     const value = data[key];
-    if (typeof value === "string" && value.trim()) return value;
+    if (typeof value === 'string' && value.trim()) return value;
   }
   const links = data.links;
-  if (Array.isArray(links) && links.length) return links.map(String).join("\n");
-  return "";
+  if (Array.isArray(links) && links.length) return links.map(String).join('\n');
+  return '';
 }

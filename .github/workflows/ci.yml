@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client-sync:
+    name: HTTP client copies in sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_client_sync.py
+
+  python:
+    name: ${{ matrix.package }} (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [llamaindex/python, langchain/python]
+        python: ['3.11', '3.12', '3.13', '3.14']
+        include:
+          - package: llamaindex/python
+            module: llama_index.readers.pline
+            mypy_target: llama_index
+          - package: langchain/python
+            module: langchain_pline
+            mypy_target: langchain_pline
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # setup-uv publishes only exact release tags, no floating major tag such as `v10`.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: ${{ matrix.package }}/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy ${{ matrix.mypy_target }}
+      # Unit tests only; the live integration tests need a pline.ai API key.
+      - run: uv run pytest -q
+      - name: Build the sdist and wheel
+        run: uv build
+      - name: Smoke-test the wheel in a clean environment
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import ${{ matrix.module }}"
+
+  typescript:
+    name: ${{ matrix.package }} (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [llamaindex/typescript, langchain/typescript]
+        # The development tools need Node 22 or later; the published packages support
+        # Node 20 and are checked against it in `typescript-node20` below.
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      # Format, lint, typecheck, test and build: what `prepublishOnly` runs.
+      - run: npm run check
+      - name: Check the package contents
+        run: npm pack --dry-run
+
+  typescript-node20:
+    name: ${{ matrix.package }} installed on Node 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: llamaindex/typescript
+            name: llamaindex-readers-pline
+            peer: '@llamaindex/core'
+          - package: langchain/typescript
+            name: langchain-pline
+            peer: '@langchain/core'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.package }}/package-lock.json
+      - name: Build and pack
+        working-directory: ${{ matrix.package }}
+        run: |
+          npm ci
+          npm run build
+          npm pack --pack-destination "$RUNNER_TEMP"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      # Installs the tarball the way a user would, with its peer dependency, then imports it.
+      - name: Install and import on Node 20
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir app && cd app
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/*.tgz '${{ matrix.peer }}'
+          node --input-type=module -e "
+            const m = await import('${{ matrix.name }}');
+            new m.PlineClient({ apiKey: 'test' });
+            console.log(process.version, '${{ matrix.name }} imports OK');
+          "

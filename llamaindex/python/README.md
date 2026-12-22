@@ -163,3 +163,7 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run mypy llama_index
 ```
+
+## License
+
+[MIT](https://github.com/grepsr/pline-integrations/blob/main/llamaindex/python/LICENSE)

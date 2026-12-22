@@ -10,7 +10,7 @@
  * Embeddings run locally with Hugging Face (no key). Set Settings.llm to your LLM
  * (@llamaindex/openai, @llamaindex/anthropic, ...) for generated answers.
  */
-import { HuggingFaceEmbedding } from "@llamaindex/huggingface";
+import { HuggingFaceEmbedding } from '@llamaindex/huggingface';
 import {
   DocStoreStrategy,
   IngestionPipeline,
@@ -19,24 +19,29 @@ import {
   Settings,
   SimpleDocumentStore,
   VectorStoreIndex,
-} from "llamaindex";
-import { PlineReader } from "llamaindex-readers-pline";
+} from 'llamaindex';
+import { PlineReader } from 'llamaindex-readers-pline';
 
-const site = process.argv[2] ?? "https://quotes.toscrape.com";
-const question = process.argv[3] ?? "When was Albert Einstein born?";
+const site = process.argv[2] ?? 'https://quotes.toscrape.com';
+const question = process.argv[3] ?? 'When was Albert Einstein born?';
 
-Settings.embedModel = new HuggingFaceEmbedding({ modelType: "Xenova/all-MiniLM-L6-v2" });
+Settings.embedModel = new HuggingFaceEmbedding({ modelType: 'Xenova/all-MiniLM-L6-v2' });
 
 const docStore = new SimpleDocumentStore();
 const pipeline = new IngestionPipeline({
   // IngestionPipeline calls loadData() with no arguments, so the URL goes in `input`.
-  reader: new PlineReader({ mode: "crawl", params: { limit: 10 }, input: { url: site } }),
-  transformations: [new SentenceSplitter({ chunkSize: 512, chunkOverlap: 50 }), Settings.embedModel],
+  reader: new PlineReader({ mode: 'crawl', params: { limit: 10 }, input: { url: site } }),
+  transformations: [
+    new SentenceSplitter({ chunkSize: 512, chunkOverlap: 50 }),
+    Settings.embedModel,
+  ],
   docStore,
   docStoreStrategy: DocStoreStrategy.DUPLICATES_ONLY,
 });
 const nodes = await pipeline.run();
-console.log(`ingested ${nodes.length} chunks from ${Object.keys(await docStore.docs()).length} pages`);
+console.log(
+  `ingested ${nodes.length} chunks from ${Object.keys(await docStore.docs()).length} pages`,
+);
 
 const index = await VectorStoreIndex.init({ nodes });
 for (const result of await index.asRetriever({ similarityTopK: 3 }).retrieve({ query: question })) {

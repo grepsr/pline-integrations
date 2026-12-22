@@ -13,16 +13,16 @@
  * duplicate that validation. Mirrors the Python packages' PlineClient.
  */
 
-import { unzipSync } from "fflate";
+import { unzipSync } from 'fflate';
 
-export const DEFAULT_BASE_URL = "https://apix.pline.ai/v1";
+export const DEFAULT_BASE_URL = 'https://apix.pline.ai/v1';
 /** Seconds. /scrape has a ~300s server-side budget. */
 export const DEFAULT_TIMEOUT = 360;
 /** Identifies this package's traffic in pline.ai logs. */
-export const USER_AGENT = "langchain-pline-ts";
-const TERMINAL_JOB_STATUSES = new Set(["completed", "failed", "cancelled"]);
+export const USER_AGENT = 'langchain-pline-ts';
+const TERMINAL_JOB_STATUSES = new Set(['completed', 'failed', 'cancelled']);
 const RETRY_STATUSES = new Set([429, 503]);
-const JOB_PATHS = { crawl: "/crawl", batch_scrape: "/batch/scrape" } as const;
+const JOB_PATHS = { crawl: '/crawl', batch_scrape: '/batch/scrape' } as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type JobKind = keyof typeof JOB_PATHS;
@@ -50,7 +50,7 @@ export interface CrawlPage {
 export class PlineError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
-    this.name = "PlineError";
+    this.name = 'PlineError';
   }
 }
 
@@ -61,9 +61,9 @@ export class PlineAPIError extends PlineError {
   readonly requestId: string | null;
 
   constructor(statusCode: number, detail: string, requestId: string | null = null) {
-    const suffix = requestId ? ` (request_id=${requestId})` : "";
+    const suffix = requestId ? ` (request_id=${requestId})` : '';
     super(`pline.ai API error ${statusCode}: ${detail}${suffix}`);
-    this.name = "PlineAPIError";
+    this.name = 'PlineAPIError';
     this.statusCode = statusCode;
     this.detail = detail;
     this.requestId = requestId;
@@ -76,7 +76,7 @@ export class PlineJobError extends PlineError {
 
   constructor(message: string, job: PlineResponse) {
     super(message);
-    this.name = "PlineJobError";
+    this.name = 'PlineJobError';
     this.job = { ...job };
   }
 }
@@ -103,19 +103,19 @@ export class PlineClient {
   private readonly fetchFn: typeof fetch;
 
   constructor(options: PlineClientOptions = {}) {
-    const apiKey = (options.apiKey ?? env("PLINE_API_KEY") ?? "").trim();
+    const apiKey = (options.apiKey ?? env('PLINE_API_KEY') ?? '').trim();
     if (!apiKey) {
-      throw new Error("A pline.ai API key is required: pass apiKey or set PLINE_API_KEY.");
+      throw new Error('A pline.ai API key is required: pass apiKey or set PLINE_API_KEY.');
     }
     this.apiKey = apiKey;
-    this.baseUrl = (options.baseUrl || env("PLINE_BASE_URL")?.trim() || DEFAULT_BASE_URL).replace(
+    this.baseUrl = (options.baseUrl || env('PLINE_BASE_URL')?.trim() || DEFAULT_BASE_URL).replace(
       /\/+$/,
-      "",
+      '',
     );
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT;
     this.maxRetries = options.maxRetries ?? 2;
     const fetchFn = options.fetch ?? globalThis.fetch;
-    if (!fetchFn) throw new Error("No fetch implementation available; pass options.fetch.");
+    if (!fetchFn) throw new Error('No fetch implementation available; pass options.fetch.');
     this.fetchFn = fetchFn;
   }
 
@@ -125,13 +125,13 @@ export class PlineClient {
     path: string,
     init: { body?: PlineOptions; query?: URLSearchParams } = {},
   ): Promise<any> {
-    const url = `${this.baseUrl}${path}${init.query ? `?${init.query}` : ""}`;
+    const url = `${this.baseUrl}${path}${init.query ? `?${init.query}` : ''}`;
     const headers: Record<string, string> = {
-      "x-api-key": this.apiKey,
-      accept: "application/json",
-      "user-agent": USER_AGENT,
+      'x-api-key': this.apiKey,
+      accept: 'application/json',
+      'user-agent': USER_AGENT,
     };
-    if (init.body !== undefined) headers["content-type"] = "application/json";
+    if (init.body !== undefined) headers['content-type'] = 'application/json';
 
     let attempt = 0;
     let response: Response;
@@ -172,7 +172,7 @@ export class PlineClient {
       throw new PlineAPIError(
         response.status,
         errorDetail(payload),
-        response.headers.get("x-request-id"),
+        response.headers.get('x-request-id'),
       );
     }
     return payload;
@@ -202,12 +202,12 @@ export class PlineClient {
   // ---------------------------------------------------------------- endpoints
   /** POST /scrape. Options are snake_case (output, js_render, ...). */
   scrape(url: string, options: PlineOptions = {}): Promise<PlineResponse> {
-    return this.request("POST", "/scrape", { body: { url, ...options } });
+    return this.request('POST', '/scrape', { body: { url, ...options } });
   }
 
   /** POST /map. Options are camelCase (includeSubdomains, limit, ...). */
   map(url: string, options: PlineOptions = {}): Promise<PlineResponse> {
-    return this.request("POST", "/map", { body: { url, ...options } });
+    return this.request('POST', '/map', { body: { url, ...options } });
   }
 
   /** GET /serp. Options are snake_case query params (num_results, ...). */
@@ -215,29 +215,29 @@ export class PlineClient {
     const params = new URLSearchParams({ query });
     for (const [key, value] of Object.entries(options)) {
       if (value === undefined || value === null) continue;
-      params.set(key, Array.isArray(value) ? value.map(String).join(",") : String(value));
+      params.set(key, Array.isArray(value) ? value.map(String).join(',') : String(value));
     }
-    return this.request("GET", "/serp", { query: params });
+    return this.request('GET', '/serp', { query: params });
   }
 
   /** POST /crawl; returns {success, id, ...} immediately. */
   startCrawl(url: string, options: PlineOptions = {}): Promise<PlineResponse> {
-    return this.request("POST", "/crawl", { body: { url, ...options } });
+    return this.request('POST', '/crawl', { body: { url, ...options } });
   }
 
   /** POST /batch/scrape; returns {success, id, ...} immediately. */
   startBatchScrape(urls: string[], options: PlineOptions = {}): Promise<PlineResponse> {
-    return this.request("POST", "/batch/scrape", { body: { urls: [...urls], ...options } });
+    return this.request('POST', '/batch/scrape', { body: { urls: [...urls], ...options } });
   }
 
   /** GET /crawl/{id} or GET /batch/scrape/{id}. */
   getJob(kind: JobKind, jobId: string): Promise<PlineResponse> {
-    return this.request("GET", jobPath(kind, jobId));
+    return this.request('GET', jobPath(kind, jobId));
   }
 
   /** DELETE /crawl/{id} or DELETE /batch/scrape/{id}. */
   cancelJob(kind: JobKind, jobId: string): Promise<PlineResponse> {
-    return this.request("DELETE", jobPath(kind, jobId));
+    return this.request('DELETE', jobPath(kind, jobId));
   }
 
   /** Poll a job until it is terminal; throws PlineJobError unless it completed. */
@@ -248,14 +248,14 @@ export class PlineClient {
     for (;;) {
       const job = await this.getJob(kind, jobId);
       const status = job.status;
-      if (status === "completed") return job;
+      if (status === 'completed') return job;
       if (TERMINAL_JOB_STATUSES.has(status)) {
-        throw new PlineJobError(`${kind} job ${jobId} ${status}: ${job.error || "no detail"}`, job);
+        throw new PlineJobError(`${kind} job ${jobId} ${status}: ${job.error || 'no detail'}`, job);
       }
       if (deadline !== null && Date.now() >= deadline) {
         throw new PlineJobError(
           `${kind} job ${jobId} still ${status} after ${waitTimeout}s; ` +
-            "it keeps running server-side and can be fetched later by id",
+            'it keeps running server-side and can be fetched later by id',
           job,
         );
       }
@@ -267,13 +267,13 @@ export class PlineClient {
   /** Start a crawl and wait for it to complete; returns the final job. */
   async crawl(url: string, options: PlineOptions = {}, wait: WaitOptions = {}) {
     const started = await this.startCrawl(url, options);
-    return this.waitForJob("crawl", started.id, wait);
+    return this.waitForJob('crawl', started.id, wait);
   }
 
   /** Start a batch scrape and wait for it to complete; returns the final job. */
   async batchScrape(urls: string[], options: PlineOptions = {}, wait: WaitOptions = {}) {
     const started = await this.startBatchScrape(urls, options);
-    return this.waitForJob("batch_scrape", started.id, wait);
+    return this.waitForJob('batch_scrape', started.id, wait);
   }
 
   /**
@@ -297,7 +297,7 @@ export class PlineClient {
   }
 
   /** Read one format's crawl ZIP into one {url, file, content, metadata} per page. */
-  async crawlResults(job: PlineResponse, fmt = "markdown"): Promise<CrawlPage[]> {
+  async crawlResults(job: PlineResponse, fmt = 'markdown'): Promise<CrawlPage[]> {
     const urls = artifactUrls(job);
     const artifact = urls[fmt];
     if (!artifact) {
@@ -307,16 +307,16 @@ export class PlineClient {
     }
     const files = unzipSync(await this.download(artifact));
     const decoder = new TextDecoder();
-    const manifestBytes = files["manifest.json"];
+    const manifestBytes = files['manifest.json'];
     const manifest: unknown = manifestBytes ? JSON.parse(decoder.decode(manifestBytes)) : {};
     const byFile = manifestByFile(manifest);
     return Object.keys(files)
-      .filter((name) => name !== "manifest.json" && !name.endsWith("/"))
+      .filter((name) => name !== 'manifest.json' && !name.endsWith('/'))
       .sort()
       .map((name) => {
         const metadata = { ...(byFile[name] ?? {}) };
         return {
-          url: first(metadata, "url", "source_url", "sourceUrl", "final_url", "finalUrl") ?? null,
+          url: first(metadata, 'url', 'source_url', 'sourceUrl', 'final_url', 'finalUrl') ?? null,
           file: name,
           content: decoder.decode(files[name]),
           metadata,
@@ -331,9 +331,9 @@ export class PlineClient {
  * `s3PresignedUrls`; the live API (Dec 2026) returns the same mapping under `links`.
  */
 export function artifactUrls(job: PlineResponse): Record<string, string> {
-  for (const key of ["s3PresignedUrls", "links"]) {
+  for (const key of ['s3PresignedUrls', 'links']) {
     const value = job[key];
-    if (value && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length) {
+    if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length) {
       return Object.fromEntries(
         Object.entries(value as Record<string, unknown>)
           .filter(([, v]) => Boolean(v))
@@ -354,21 +354,21 @@ function jobPath(kind: JobKind, jobId: string): string {
 }
 
 function errorDetail(payload: unknown): string {
-  if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+  if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
     const p = payload as Record<string, unknown>;
-    if (p.message) return `${p.code || "ERROR"}: ${p.message}`;
+    if (p.message) return `${p.code || 'ERROR'}: ${p.message}`;
     if (p.detail !== undefined && p.detail !== null) {
-      return typeof p.detail === "string" ? p.detail : JSON.stringify(p.detail);
+      return typeof p.detail === 'string' ? p.detail : JSON.stringify(p.detail);
     }
   }
-  if (!payload) return "no detail";
-  return typeof payload === "string" ? payload : JSON.stringify(payload);
+  if (!payload) return 'no detail';
+  return typeof payload === 'string' ? payload : JSON.stringify(payload);
 }
 
 /** Seconds to wait before retrying a 429/503. */
 function retryDelay(response: Response, attempt: number): number {
-  const retryAfter = response.headers.get("retry-after");
-  if (retryAfter !== null && retryAfter.trim() !== "") {
+  const retryAfter = response.headers.get('retry-after');
+  if (retryAfter !== null && retryAfter.trim() !== '') {
     const seconds = Number(retryAfter);
     if (Number.isFinite(seconds)) return Math.min(Math.max(seconds, 0), 30);
   }
@@ -383,8 +383,8 @@ function first(mapping: Record<string, any>, ...keys: string[]): any {
 /** Normalise manifest.json into {fileName: entry}. Live shape: {"pages": [{file, url, ...}]}. */
 function manifestByFile(manifest: unknown): Record<string, Record<string, any>> {
   let entries: unknown = manifest;
-  if (manifest && typeof manifest === "object" && !Array.isArray(manifest)) {
-    for (const key of ["files", "pages", "entries", "items"]) {
+  if (manifest && typeof manifest === 'object' && !Array.isArray(manifest)) {
+    for (const key of ['files', 'pages', 'entries', 'items']) {
       const value = (manifest as Record<string, unknown>)[key];
       if (Array.isArray(value)) {
         entries = value;
@@ -395,15 +395,15 @@ function manifestByFile(manifest: unknown): Record<string, Record<string, any>> 
   const result: Record<string, Record<string, any>> = {};
   if (Array.isArray(entries)) {
     for (const entry of entries) {
-      if (entry && typeof entry === "object") {
-        const name = first(entry, "file", "path", "filename", "name");
+      if (entry && typeof entry === 'object') {
+        const name = first(entry, 'file', 'path', 'filename', 'name');
         if (name) result[String(name)] = entry;
       }
     }
-  } else if (entries && typeof entries === "object") {
+  } else if (entries && typeof entries === 'object') {
     for (const [name, entry] of Object.entries(entries)) {
-      if (entry && typeof entry === "object") result[name] = entry as Record<string, any>;
-      else if (typeof entry === "string") result[name] = { url: entry };
+      if (entry && typeof entry === 'object') result[name] = entry as Record<string, any>;
+      else if (typeof entry === 'string') result[name] = { url: entry };
     }
   }
   return result;
@@ -423,5 +423,5 @@ function sleep(seconds: number): Promise<void> {
 function messageOf(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   const code = (error.cause as { code?: unknown } | undefined)?.code;
-  return typeof code === "string" ? `${error.message} (${code})` : error.message;
+  return typeof code === 'string' ? `${error.message} (${code})` : error.message;
 }

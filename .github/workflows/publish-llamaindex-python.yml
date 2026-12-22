@@ -1,21 +1,25 @@
+# Publishes llama-index-readers-pline to PyPI.
+#   - Push a tag `llamaindex-python-v<version>` (matching pyproject.toml) to publish.
+#   - Run it by hand (Actions → Publish llama-index-readers-pline → Run workflow) for a dry
+#     run that checks and builds everything without publishing.
+#
+# Uses PyPI trusted publishing (OIDC): PyPI trusts this workflow, so no API token is stored.
+# Configured on PyPI (project → Publishing) with owner `grepsr`, repository
+# `pline-integrations`, workflow `publish-llamaindex-python.yml`, environment `pypi`.
 name: Publish llama-index-readers-pline
 
 on:
   push:
-    tags:
-      - "llamaindex-python-v*"
+    tags: ['llamaindex-python-v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  publish:
+  build:
+    name: Check and build
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/llama-index-readers-pline/
-    permissions:
-      id-token: write # PyPI trusted publishing
     defaults:
       run:
         working-directory: llamaindex/python
@@ -23,28 +27,46 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
+      # setup-uv publishes only exact release tags, no floating major tag such as `v10`.
       - uses: astral-sh/setup-uv@v10.4.2
-
       - name: Check the tag matches the package version
+        if: github.event_name == 'push'
         run: |
-          version=$(uv version --short)
-          if [ "${GITHUB_REF_NAME}" != "llamaindex-python-v${version}" ]; then
-            echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in pyproject.toml" >&2
+          version="$(uv version --short)"
+          if [ "$GITHUB_REF_NAME" != "llamaindex-python-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject.toml version $version; expected llamaindex-python-v$version."
             exit 1
           fi
-
-      - name: Test
-        run: |
-          uv sync --locked
-          uv run pytest
-          uv run ruff check .
-          uv run ruff format --check .
-          uv run mypy llama_index
-          python3 ../../scripts/check_client_sync.py
-
-      - name: Build
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy llama_index
+      - run: uv run pytest -q
+      - run: python3 ../../scripts/check_client_sync.py
+      - name: Build the sdist and wheel
         run: uv build
+      - name: Smoke-test the wheel in a clean environment
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import llama_index.readers.pline"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: llamaindex/python/dist
+          retention-days: 7
 
-      - name: Publish
-        run: uv publish
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/llama-index-readers-pline/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+      # Also uploads signed attestations of where the files were built.
+      - uses: pypa/gh-action-pypi-publish@v1.14.3

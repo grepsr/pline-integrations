@@ -12,10 +12,10 @@ export {
   type PlineOptions,
   type PlineResponse,
   type WaitOptions,
-} from "./client.js";
+} from './client.js';
 export {
   PlineReader,
   type PlineLoadInput,
   type PlineMode,
   type PlineReaderOptions,
-} from "./reader.js";
+} from './reader.js';

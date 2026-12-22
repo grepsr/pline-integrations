@@ -1,0 +1,19 @@
+# Editor defaults for the whole repository. Each package's formatter (Prettier for the
+# TypeScript packages, Ruff for the Python packages) is the final word; these settings keep
+# editors from fighting it.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[*.md]
+# A trailing double space is a line break in Markdown.
+trim_trailing_whitespace = false

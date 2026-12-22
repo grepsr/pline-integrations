@@ -25,45 +25,48 @@ export PLINE_BASE_URL=https://apix.pline.ai/v1
 packages. Pick one with `mode` and give it exactly one input: `url`, `urls` or `query`, or just a
 string, which is the URL in every mode except `search`, where it is the query.
 
-| `mode` | Input | Endpoint | Documents |
-|---|---|---|---|
-| `scrape` (default) | `url` or `urls` | `POST /scrape` | one per page |
-| `batch_scrape` | `urls` | `POST /batch/scrape` (background job) | one per successful URL |
-| `crawl` | `url` | `POST /crawl` (background job) | one per crawled page |
-| `map` | `url` | `POST /map` | one per discovered URL |
-| `search` | `query` | `GET /serp` | one per organic result |
+| `mode`             | Input           | Endpoint                              | Documents              |
+| ------------------ | --------------- | ------------------------------------- | ---------------------- |
+| `scrape` (default) | `url` or `urls` | `POST /scrape`                        | one per page           |
+| `batch_scrape`     | `urls`          | `POST /batch/scrape` (background job) | one per successful URL |
+| `crawl`            | `url`           | `POST /crawl` (background job)        | one per crawled page   |
+| `map`              | `url`           | `POST /map`                           | one per discovered URL |
+| `search`           | `query`         | `GET /serp`                           | one per organic result |
 
 ```ts
-import { PlineLoader } from "langchain-pline";
+import { PlineLoader } from 'langchain-pline';
 
 // One page as Markdown (the default output for scrape / batch_scrape)
-const docs = await new PlineLoader("https://example.com/pricing").load();
+const docs = await new PlineLoader('https://example.com/pricing').load();
 // ...the same as new PlineLoader({ url: "https://example.com/pricing" })
 
 // A JavaScript-heavy page, fetched from the US
-const app = await new PlineLoader("https://example.com/app", {
-  params: { js_render: true, geolocation: "US" },
+const app = await new PlineLoader('https://example.com/app', {
+  params: { js_render: true, geolocation: 'US' },
 }).load();
 
 // Many known URLs as one background job
 const pages = await new PlineLoader({
-  urls: ["https://example.com/a", "https://example.com/b"],
-  mode: "batch_scrape",
+  urls: ['https://example.com/a', 'https://example.com/b'],
+  mode: 'batch_scrape',
 }).load();
 
 // Follow links from a seed URL
-const site = await new PlineLoader("https://example.com", {
-  mode: "crawl",
-  params: { limit: 50, includePaths: ["^/blog/"] },
+const site = await new PlineLoader('https://example.com', {
+  mode: 'crawl',
+  params: { limit: 50, includePaths: ['^/blog/'] },
   waitTimeout: 1800,
 }).load();
 
 // Discover a site's URLs (use before a crawl to size it)
-const urls = await new PlineLoader("https://example.com", { mode: "map", params: { limit: 500 } }).load();
+const urls = await new PlineLoader('https://example.com', {
+  mode: 'map',
+  params: { limit: 500 },
+}).load();
 
 // Web search: in search mode a string is the query
-const results = await new PlineLoader("vector database benchmarks", {
-  mode: "search",
+const results = await new PlineLoader('vector database benchmarks', {
+  mode: 'search',
   params: { num_results: 5 },
 }).load();
 ```
@@ -76,14 +79,20 @@ Each page's URL is its document `id` and its metadata holds no per-request value
 indexing API skips unchanged pages and updates changed ones:
 
 ```ts
-import { index } from "@langchain/core/indexing";
-import { InMemoryRecordManager } from "@langchain/community/indexes/memory";
-import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
-import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { PlineLoader } from "langchain-pline";
+import { index } from '@langchain/core/indexing';
+import { InMemoryRecordManager } from '@langchain/community/indexes/memory';
+import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
+import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+import { PlineLoader } from 'langchain-pline';
 
-const docs = await new PlineLoader("https://example.com/docs", { mode: "crawl", params: { limit: 50 } }).load();
-const chunks = await new RecursiveCharacterTextSplitter({ chunkSize: 1000, chunkOverlap: 100 }).splitDocuments(docs);
+const docs = await new PlineLoader('https://example.com/docs', {
+  mode: 'crawl',
+  params: { limit: 50 },
+}).load();
+const chunks = await new RecursiveCharacterTextSplitter({
+  chunkSize: 1000,
+  chunkOverlap: 100,
+}).splitDocuments(docs);
 
 // Any LangChain vector store and embeddings; use a SQL/Postgres record manager to persist.
 const vectorStore = new MemoryVectorStore(embeddings);
@@ -94,38 +103,38 @@ await index({
   docsSource: chunks,
   recordManager,
   vectorStore,
-  options: { cleanup: "incremental", sourceIdKey: "source" },
+  options: { cleanup: 'incremental', sourceIdKey: 'source' },
 });
 // run it again later: unchanged pages are skipped, changed pages are re-embedded
 
 const retriever = vectorStore.asRetriever(3);
-await retriever.invoke("What plans are offered?");
+await retriever.invoke('What plans are offered?');
 ```
 
 See [`examples/rag.ts`](https://github.com/grepsr/pline-integrations/blob/main/langchain/typescript/examples/rag.ts) for a complete runnable example with local embeddings.
 
 ### Loader options
 
-| Option | Default | Meaning |
-|---|---|---|
-| `apiKey` | `PLINE_API_KEY` | pline.ai API key |
-| `baseUrl` | `PLINE_BASE_URL` or `https://apix.pline.ai/v1` | API base URL |
-| `mode` | `"scrape"` | see the table above |
-| `params` | `{}` | endpoint options, sent unchanged (see below) |
-| `pollInterval` | `5` | seconds between status checks for crawl / batch_scrape jobs |
-| `waitTimeout` | `3600` | max seconds to wait for a job; `null` waits forever |
-| `includeRequestMetadata` | `false` | also keep per-request fields in metadata (see below) |
-| `client` | none | a pre-built `PlineClient` (custom `fetch`, timeout, retries) |
+| Option                   | Default                                        | Meaning                                                      |
+| ------------------------ | ---------------------------------------------- | ------------------------------------------------------------ |
+| `apiKey`                 | `PLINE_API_KEY`                                | pline.ai API key                                             |
+| `baseUrl`                | `PLINE_BASE_URL` or `https://apix.pline.ai/v1` | API base URL                                                 |
+| `mode`                   | `"scrape"`                                     | see the table above                                          |
+| `params`                 | `{}`                                           | endpoint options, sent unchanged (see below)                 |
+| `pollInterval`           | `5`                                            | seconds between status checks for crawl / batch_scrape jobs  |
+| `waitTimeout`            | `3600`                                         | max seconds to wait for a job; `null` waits forever          |
+| `includeRequestMetadata` | `false`                                        | also keep per-request fields in metadata (see below)         |
+| `client`                 | none                                           | a pre-built `PlineClient` (custom `fetch`, timeout, retries) |
 
 `params` is sent to the endpoint unchanged, in the casing the API expects. Unknown or mis-cased
 fields are rejected by the API with a `422` naming the field.
 
-| Mode | Casing | Common options |
-|---|---|---|
-| `scrape`, `batch_scrape` | snake_case | `output`, `js_render`, `proxy_strategy`, `only_main_content`, `geolocation`, `session_id`, `actions`, `timeout`, `wait_selector`, `wait_ms` |
-| `crawl` | camelCase (nested `scrape` is snake_case) | `limit`, `includePaths`, `excludePaths`, `maxDiscoveryDepth`, `sitemap`, `crawlEntireDomain`, `allowSubdomains`, `output`, `scrape` |
-| `map` | camelCase | `limit`, `sitemap`, `includeSubdomains`, `ignoreQueryParameters`, `timeout` |
-| `search` | snake_case | `num_results`, `country`, `language`, `tbs`, `device`, `mode`, `output` |
+| Mode                     | Casing                                    | Common options                                                                                                                              |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrape`, `batch_scrape` | snake_case                                | `output`, `js_render`, `proxy_strategy`, `only_main_content`, `geolocation`, `session_id`, `actions`, `timeout`, `wait_selector`, `wait_ms` |
+| `crawl`                  | camelCase (nested `scrape` is snake_case) | `limit`, `includePaths`, `excludePaths`, `maxDiscoveryDepth`, `sitemap`, `crawlEntireDomain`, `allowSubdomains`, `output`, `scrape`         |
+| `map`                    | camelCase                                 | `limit`, `sitemap`, `includeSubdomains`, `ignoreQueryParameters`, `timeout`                                                                 |
+| `search`                 | snake_case                                | `num_results`, `country`, `language`, `tbs`, `device`, `mode`, `output`                                                                     |
 
 The full list is in the [pline.ai API reference](https://apidocs.pline.ai/).
 
@@ -142,25 +151,27 @@ changed; they are left out by default. Pass `includeRequestMetadata: true` to ke
 
 ## Agent tools
 
-| Tool | Name | Agent arguments | Returns (JSON) |
-|---|---|---|---|
-| `PlineScrape` | `pline_scrape` | `url`, `js_render`, `only_main_content`, `geolocation` | the page: `url`, `final_url`, `status`, `content` (Markdown) |
-| `PlineBatchScrape` | `pline_batch_scrape` | `urls` (1-100), `js_render`, `only_main_content` | one page per fetched URL |
-| `PlineCrawl` | `pline_crawl` | `url`, `limit` (1-100, default 10), `include_paths`, `exclude_paths` | one page per crawled URL, with `title` |
-| `PlineMap` | `pline_map` | `url`, `limit` (1-5000, default 100) | `url`, `title`, `description`, `type` per page |
-| `PlineSearch` | `pline_search` | `query`, `num_results` (default 5), `country`, `language`, `tbs` | `url`, `title`, `snippet`, `domain`, `position` per result |
+| Tool               | Name                 | Agent arguments                                                      | Returns (JSON)                                               |
+| ------------------ | -------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `PlineScrape`      | `pline_scrape`       | `url`, `js_render`, `only_main_content`, `geolocation`               | the page: `url`, `final_url`, `status`, `content` (Markdown) |
+| `PlineBatchScrape` | `pline_batch_scrape` | `urls` (1-100), `js_render`, `only_main_content`                     | one page per fetched URL                                     |
+| `PlineCrawl`       | `pline_crawl`        | `url`, `limit` (1-100, default 10), `include_paths`, `exclude_paths` | one page per crawled URL, with `title`                       |
+| `PlineMap`         | `pline_map`          | `url`, `limit` (1-5000, default 100)                                 | `url`, `title`, `description`, `type` per page               |
+| `PlineSearch`      | `pline_search`       | `query`, `num_results` (default 5), `country`, `language`, `tbs`     | `url`, `title`, `snippet`, `domain`, `position` per result   |
 
 Names, arguments and results are the same as in the Python package.
 
 ```ts
-import { createAgent } from "langchain";
-import { PlineCrawl, PlineMap, PlineScrape, PlineSearch } from "langchain-pline";
+import { createAgent } from 'langchain';
+import { PlineCrawl, PlineMap, PlineScrape, PlineSearch } from 'langchain-pline';
 
 const agent = createAgent({
-  model: "anthropic:claude-sonnet-5-5",
+  model: 'anthropic:claude-sonnet-5-5',
   tools: [new PlineSearch(), new PlineScrape(), new PlineMap(), new PlineCrawl()],
 });
-await agent.invoke({ messages: [{ role: "user", content: "What does pline.ai charge per page?" }] });
+await agent.invoke({
+  messages: [{ role: 'user', content: 'What does pline.ai charge per page?' }],
+});
 ```
 
 Every tool takes `apiKey`, `baseUrl`, `params` (endpoint options applied to every call, e.g.
@@ -189,12 +200,12 @@ retried twice with backoff before an error is raised.
 ## Using the client directly
 
 ```ts
-import { PlineClient } from "langchain-pline";
+import { PlineClient } from 'langchain-pline';
 
 const client = new PlineClient();
-const started = await client.startCrawl("https://example.com", { limit: 100 });
-const status = await client.getJob("crawl", started.id);
-await client.cancelJob("crawl", started.id);
+const started = await client.startCrawl('https://example.com', { limit: 100 });
+const status = await client.getJob('crawl', started.id);
+await client.cancelJob('crawl', started.id);
 ```
 
 ## Troubleshooting
@@ -207,10 +218,10 @@ await client.cancelJob("crawl", started.id);
 ## Development
 
 ```bash
-npm install
-npm test            # vitest, all HTTP mocked
-npm run typecheck
-npm run build       # dist/ (ESM + type declarations)
+npm install       # development tools need Node 22+
+npm test          # vitest, all HTTP mocked
+npm run fix       # format with Prettier, then fix what ESLint can
+npm run check     # format check, lint, typecheck, tests and build: what CI runs
 python3 ../../scripts/check_client_sync.py   # src/client.ts must match the LlamaIndex TS package's
 ```
 
@@ -223,3 +234,7 @@ both together.
 npm version patch   # or minor / major
 npm publish         # runs typecheck, tests and build first (prepublishOnly)
 ```
+
+## License
+
+[MIT](https://github.com/grepsr/pline-integrations/blob/main/langchain/typescript/LICENSE)

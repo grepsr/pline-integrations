@@ -1,6 +1,6 @@
 /** pline.ai reader for LlamaIndex.TS. Mirrors the Python package's PlineReader. */
 
-import { Document, type BaseReader } from "@llamaindex/core/schema";
+import { Document, type BaseReader } from '@llamaindex/core/schema';
 
 import {
   PlineClient,
@@ -8,32 +8,32 @@ import {
   artifactUrls,
   type PlineOptions,
   type PlineResponse,
-} from "./client.js";
+} from './client.js';
 
-export type PlineMode = "scrape" | "batch_scrape" | "crawl" | "map" | "search";
-const MODES: readonly PlineMode[] = ["scrape", "batch_scrape", "crawl", "map", "search"];
+export type PlineMode = 'scrape' | 'batch_scrape' | 'crawl' | 'map' | 'search';
+const MODES: readonly PlineMode[] = ['scrape', 'batch_scrape', 'crawl', 'map', 'search'];
 
 /** Preferred order when a response carries several formats. */
-const TEXT_KEYS = ["markdown", "clean_markdown", "clean_html", "html_body", "html"] as const;
-const CRAWL_FORMATS = ["markdown", "clean_html", "html", "links"] as const;
+const TEXT_KEYS = ['markdown', 'clean_markdown', 'clean_html', 'html_body', 'html'] as const;
+const CRAWL_FORMATS = ['markdown', 'clean_html', 'html', 'links'] as const;
 /**
  * Per-request fields: they differ on every call for the same page, so they are only added
  * with includeRequestMetadata (they would otherwise change Document.hash).
  */
 const VOLATILE_METADATA = new Set([
-  "request_id",
-  "session_id",
-  "credits_used",
-  "job_id",
-  "site_tier",
-  "proxy_tier",
-  "file",
-  "screenshot",
+  'request_id',
+  'session_id',
+  'credits_used',
+  'job_id',
+  'site_tier',
+  'proxy_tier',
+  'file',
+  'screenshot',
 ]);
 /** Operational fields that should not be embedded or shown to the LLM. */
-const HIDDEN_METADATA = [...VOLATILE_METADATA, "status"];
+const HIDDEN_METADATA = [...VOLATILE_METADATA, 'status'];
 /** Modes whose Documents hold a page's content; their id_ is the bare URL. */
-const PAGE_MODES = new Set<PlineMode>(["scrape", "batch_scrape", "crawl"]);
+const PAGE_MODES = new Set<PlineMode>(['scrape', 'batch_scrape', 'crawl']);
 
 export interface PlineReaderOptions {
   /** pline.ai API key. Defaults to the PLINE_API_KEY environment variable. */
@@ -103,9 +103,9 @@ export class PlineReader implements BaseReader<Document> {
   readonly client: PlineClient;
 
   constructor(options: PlineReaderOptions = {}) {
-    const mode = options.mode ?? "scrape";
+    const mode = options.mode ?? 'scrape';
     if (!MODES.includes(mode)) {
-      throw new Error(`Unknown mode ${JSON.stringify(mode)}; use one of ${MODES.join(", ")}.`);
+      throw new Error(`Unknown mode ${JSON.stringify(mode)}; use one of ${MODES.join(', ')}.`);
     }
     this.mode = mode;
     this.params = { ...(options.params ?? {}) };
@@ -131,36 +131,36 @@ export class PlineReader implements BaseReader<Document> {
   /** Yield Documents one at a time. Takes the same input as loadData. */
   async *lazyLoadData(input?: string | PlineLoadInput): AsyncGenerator<Document> {
     const resolved: PlineLoadInput | undefined =
-      typeof input === "string"
-        ? this.mode === "search"
+      typeof input === 'string'
+        ? this.mode === 'search'
           ? { query: input }
           : { url: input }
         : input;
     const { url, urls, query } = resolved ?? this.input ?? {};
     if ([url, urls, query].filter((x) => x !== undefined && x !== null).length !== 1) {
-      throw new Error("Exactly one of url, query, or urls must be provided.");
+      throw new Error('Exactly one of url, query, or urls must be provided.');
     }
 
-    if (this.mode === "search") {
-      if (query == null) throw new Error("search mode requires query.");
+    if (this.mode === 'search') {
+      if (query == null) throw new Error('search mode requires query.');
       yield* this.search(query);
       return;
     }
     if (query != null) throw new Error(`${this.mode} mode takes url or urls, not query.`);
 
-    if (this.mode === "scrape") {
+    if (this.mode === 'scrape') {
       for (const target of urls ?? [url!]) yield await this.scrape(String(target));
-    } else if (this.mode === "batch_scrape") {
+    } else if (this.mode === 'batch_scrape') {
       yield* this.batchScrape(urls ?? [String(url)]);
     } else {
       if (url == null) throw new Error(`${this.mode} mode requires url.`);
-      yield* this.mode === "crawl" ? this.crawl(url) : this.map(url);
+      yield* this.mode === 'crawl' ? this.crawl(url) : this.map(url);
     }
   }
 
   // ------------------------------------------------------------------ modes
   private async scrape(url: string): Promise<Document> {
-    const response = await this.client.scrape(url, { output: ["markdown"], ...this.params });
+    const response = await this.client.scrape(url, { output: ['markdown'], ...this.params });
     const targetStatus = response.status;
     if (isErrorStatus(targetStatus)) {
       throw new PlineError(
@@ -172,10 +172,10 @@ export class PlineReader implements BaseReader<Document> {
     if (!Object.values(data).some(Boolean)) {
       console.warn(
         `pline.ai returned no content for ${url}; if the page is client-rendered, ` +
-          "retry with params: { js_render: true }",
+          'retry with params: { js_render: true }',
       );
     }
-    return this.document(textFrom(data), "scrape", {
+    return this.document(textFrom(data), 'scrape', {
       url,
       final_url: response.final_url,
       status: targetStatus,
@@ -192,7 +192,7 @@ export class PlineReader implements BaseReader<Document> {
   private async *batchScrape(urls: string[]): AsyncGenerator<Document> {
     const job = await this.client.batchScrape(
       urls,
-      { output: ["markdown"], ...this.params },
+      { output: ['markdown'], ...this.params },
       { pollInterval: this.pollInterval, waitTimeout: this.waitTimeout },
     );
     for (const row of await this.client.batchResults(job)) {
@@ -203,7 +203,7 @@ export class PlineReader implements BaseReader<Document> {
         );
         continue;
       }
-      yield this.document(textFrom(row), "batch_scrape", {
+      yield this.document(textFrom(row), 'batch_scrape', {
         url: row.url,
         final_url: row.finalUrl,
         status: row.status,
@@ -232,7 +232,7 @@ export class PlineReader implements BaseReader<Document> {
         console.warn(`pline.ai crawl page skipped: ${page.url} status=${status}`);
         continue;
       }
-      yield this.document(page.content, "crawl", {
+      yield this.document(page.content, 'crawl', {
         url: page.url,
         title: pageMeta.title,
         description: pageMeta.description,
@@ -247,12 +247,12 @@ export class PlineReader implements BaseReader<Document> {
   private async *map(url: string): AsyncGenerator<Document> {
     const response = await this.client.map(url, this.params);
     for (const raw of response.links ?? []) {
-      const link: PlineResponse = typeof raw === "string" ? { url: raw } : raw;
-      const text = ["title", "description", "url"]
+      const link: PlineResponse = typeof raw === 'string' ? { url: raw } : raw;
+      const text = ['title', 'description', 'url']
         .filter((k) => link[k])
         .map((k) => String(link[k]))
-        .join("\n");
-      yield this.document(text, "map", {
+        .join('\n');
+      yield this.document(text, 'map', {
         url: link.url,
         title: link.title,
         description: link.description,
@@ -266,11 +266,11 @@ export class PlineReader implements BaseReader<Document> {
     for (const result of (response.organic ?? []) as PlineResponse[]) {
       const text =
         textFrom(result) ||
-        ["title", "snippet"]
+        ['title', 'snippet']
           .filter((k) => result[k])
           .map((k) => String(result[k]))
-          .join("\n\n");
-      yield this.document(text, "search", {
+          .join('\n\n');
+      yield this.document(text, 'search', {
         url: result.link,
         title: result.title,
         snippet: result.snippet,
@@ -283,7 +283,7 @@ export class PlineReader implements BaseReader<Document> {
 
   // ---------------------------------------------------------------- helpers
   private document(text: string, mode: PlineMode, metadata: Record<string, unknown>): Document {
-    const clean: Record<string, unknown> = { source: "pline", mode };
+    const clean: Record<string, unknown> = { source: 'pline', mode };
     for (const [key, value] of Object.entries(metadata)) {
       if (value === undefined || value === null) continue;
       if (!this.includeRequestMetadata && VOLATILE_METADATA.has(key)) continue;
@@ -292,7 +292,7 @@ export class PlineReader implements BaseReader<Document> {
     const hidden = HIDDEN_METADATA.filter((key) => key in clean);
     const url = clean.url ? String(clean.url) : undefined;
     return new Document({
-      text: text || "",
+      text: text || '',
       metadata: clean,
       excludedEmbedMetadataKeys: hidden,
       excludedLlmMetadataKeys: hidden,
@@ -303,15 +303,15 @@ export class PlineReader implements BaseReader<Document> {
 }
 
 function isErrorStatus(status: unknown): boolean {
-  return typeof status === "number" && Number.isInteger(status) && status >= 400;
+  return typeof status === 'number' && Number.isInteger(status) && status >= 400;
 }
 
 function textFrom(data: PlineResponse): string {
   for (const key of TEXT_KEYS) {
     const value = data[key];
-    if (typeof value === "string" && value.trim()) return value;
+    if (typeof value === 'string' && value.trim()) return value;
   }
   const links = data.links;
-  if (Array.isArray(links) && links.length) return links.map(String).join("\n");
-  return "";
+  if (Array.isArray(links) && links.length) return links.map(String).join('\n');
+  return '';
 }

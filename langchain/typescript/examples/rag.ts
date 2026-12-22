@@ -12,17 +12,17 @@
  * Embeddings run locally with transformers.js (no key). Swap in any LangChain embeddings
  * (OpenAIEmbeddings, ...) and vector store for production.
  */
-import { pipeline } from "@huggingface/transformers";
-import { MemoryVectorStore } from "@langchain/classic/vectorstores/memory";
-import { InMemoryRecordManager } from "@langchain/community/indexes/memory";
-import { Embeddings } from "@langchain/core/embeddings";
-import { index } from "@langchain/core/indexing";
-import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
-import { PlineLoader } from "langchain-pline";
+import { pipeline } from '@huggingface/transformers';
+import { MemoryVectorStore } from '@langchain/classic/vectorstores/memory';
+import { InMemoryRecordManager } from '@langchain/community/indexes/memory';
+import { Embeddings } from '@langchain/core/embeddings';
+import { index } from '@langchain/core/indexing';
+import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+import { PlineLoader } from 'langchain-pline';
 
 /** transformers.js feature extraction behind LangChain's Embeddings interface. */
 class LocalEmbeddings extends Embeddings {
-  private extractor = pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+  private extractor = pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
 
   constructor() {
     super({});
@@ -30,7 +30,7 @@ class LocalEmbeddings extends Embeddings {
 
   async embedDocuments(texts: string[]): Promise<number[][]> {
     const extract = await this.extractor;
-    const output = await extract(texts, { pooling: "mean", normalize: true });
+    const output = await extract(texts, { pooling: 'mean', normalize: true });
     return output.tolist() as number[][];
   }
 
@@ -39,11 +39,14 @@ class LocalEmbeddings extends Embeddings {
   }
 }
 
-const site = process.argv[2] ?? "https://quotes.toscrape.com";
-const question = process.argv[3] ?? "When was Albert Einstein born?";
+const site = process.argv[2] ?? 'https://quotes.toscrape.com';
+const question = process.argv[3] ?? 'When was Albert Einstein born?';
 
-const docs = await new PlineLoader(site, { mode: "crawl", params: { limit: 10 } }).load();
-const chunks = await new RecursiveCharacterTextSplitter({ chunkSize: 1000, chunkOverlap: 100 }).splitDocuments(docs);
+const docs = await new PlineLoader(site, { mode: 'crawl', params: { limit: 10 } }).load();
+const chunks = await new RecursiveCharacterTextSplitter({
+  chunkSize: 1000,
+  chunkOverlap: 100,
+}).splitDocuments(docs);
 
 const vectorStore = new MemoryVectorStore(new LocalEmbeddings());
 const recordManager = new InMemoryRecordManager();
@@ -52,7 +55,7 @@ const stats = await index({
   docsSource: chunks,
   recordManager,
   vectorStore,
-  options: { cleanup: "incremental", sourceIdKey: "source" },
+  options: { cleanup: 'incremental', sourceIdKey: 'source' },
 });
 console.log(`indexed ${docs.length} pages as ${chunks.length} chunks:`, stats);
 

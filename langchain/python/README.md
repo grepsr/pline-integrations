@@ -218,3 +218,7 @@ uv publish --token "$PYPI_TOKEN"
 ```
 
 Bump `version` in `pyproject.toml` before each release.
+
+## License
+
+[MIT](https://github.com/grepsr/pline-integrations/blob/main/langchain/python/LICENSE)

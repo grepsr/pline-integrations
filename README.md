@@ -1,5 +1,9 @@
 # pline.ai integrations
 
+[![PyPI: llama-index-readers-pline](https://img.shields.io/pypi/v/llama-index-readers-pline.svg?label=llama-index-readers-pline)](https://pypi.org/project/llama-index-readers-pline/)
+[![CI](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Framework integrations for the [pline.ai](https://pline.ai) web data API (scrape, batch scrape,
 crawl, map and search). API reference: [apidocs.pline.ai](https://apidocs.pline.ai/).
 
@@ -34,15 +38,42 @@ framework's package. Keep each language's copies identical:
 python3 scripts/check_client_sync.py
 ```
 
-## Releasing
+## Development
 
-`llama-index-readers-pline` is published to PyPI by GitHub Actions
-([`publish-llamaindex-python.yml`](.github/workflows/publish-llamaindex-python.yml)) through
-PyPI trusted publishing, so no token is stored anywhere. To release, bump `version` in
-`llamaindex/python/pyproject.toml`, commit, then push a matching tag:
+Each package follows its own language's conventions, enforced in CI
+([`ci.yml`](.github/workflows/ci.yml)) on every push and pull request:
+
+| Packages | Format | Lint | Types | Tests | Run everything |
+|---|---|---|---|---|---|
+| Python | Ruff | Ruff | mypy | pytest (3.11 to 3.14) | see the package README |
+| TypeScript | Prettier | ESLint | tsc (strict) | vitest (Node 22, 24) | `npm run check` |
+
+CI also installs each TypeScript package on Node 20, the oldest supported version, and checks
+that the HTTP client copies match. The repository's `.editorconfig` and `.pre-commit-config.yaml`
+apply the same formatting in your editor and on commit:
 
 ```bash
-git tag llamaindex-python-v0.1.1 && git push origin llamaindex-python-v0.1.1
+uv tool install pre-commit && pre-commit install
 ```
 
-The workflow runs the tests, checks that the tag matches `version`, builds and uploads.
+## Releasing
+
+Packages are published by GitHub Actions through trusted publishing, so no PyPI or npm token is
+stored anywhere. Each workflow checks that the tag matches the package version, runs the checks,
+builds and uploads; run it by hand from the Actions tab for a dry run that publishes nothing.
+
+| Package | Workflow | Tag |
+|---|---|---|
+| `llama-index-readers-pline` (PyPI) | [`publish-llamaindex-python.yml`](.github/workflows/publish-llamaindex-python.yml) | `llamaindex-python-v<version>` |
+| `llamaindex-readers-pline` (npm) | [`publish-llamaindex-typescript.yml`](.github/workflows/publish-llamaindex-typescript.yml) | `llamaindex-typescript-v<version>` |
+
+To release, bump the version (`pyproject.toml` then `uv lock`, or `npm version patch --no-git-tag-version`),
+commit and push, then push the matching tag, for example:
+
+```bash
+git tag llamaindex-python-v0.1.2 && git push origin llamaindex-python-v0.1.2
+```
+
+## License
+
+[MIT](LICENSE)

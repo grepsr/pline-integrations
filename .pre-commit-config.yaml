@@ -1,0 +1,37 @@
+# Formats and lints each package with its own tools before a commit.
+# Set up once: `uv tool install pre-commit && pre-commit install` (or install pre-commit with
+# pip), with each package's development tools installed (`uv sync` / `npm install` in it).
+# Run on everything: `pre-commit run --all-files`.
+repos:
+  - repo: local
+    hooks:
+      - id: llamaindex-python
+        name: llamaindex/python — Ruff format and lint
+        language: system
+        entry: bash -c 'cd llamaindex/python && uv run ruff format . && uv run ruff check --fix .'
+        files: ^llamaindex/python/
+        pass_filenames: false
+      - id: langchain-python
+        name: langchain/python — Ruff format and lint
+        language: system
+        entry: bash -c 'cd langchain/python && uv run ruff format . && uv run ruff check --fix .'
+        files: ^langchain/python/
+        pass_filenames: false
+      - id: llamaindex-typescript
+        name: llamaindex/typescript — Prettier and ESLint
+        language: system
+        entry: bash -c 'cd llamaindex/typescript && npm run --silent fix'
+        files: ^llamaindex/typescript/
+        pass_filenames: false
+      - id: langchain-typescript
+        name: langchain/typescript — Prettier and ESLint
+        language: system
+        entry: bash -c 'cd langchain/typescript && npm run --silent fix'
+        files: ^langchain/typescript/
+        pass_filenames: false
+      - id: client-sync
+        name: HTTP client copies in sync
+        language: system
+        entry: python3 scripts/check_client_sync.py
+        files: (client\.py|client\.ts)$
+        pass_filenames: false

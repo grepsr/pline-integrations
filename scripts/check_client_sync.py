@@ -23,7 +23,9 @@ GROUPS = {
         ROOT / "langchain/typescript/src/client.ts",
     ],
 }
-USER_AGENT_LINE = re.compile(r'^(export const )?USER_AGENT = "[^"]+";?$', re.MULTILINE)
+USER_AGENT_LINE = re.compile(
+    r"""^(export const )?USER_AGENT = ("[^"]+"|'[^']+');?$""", re.MULTILINE
+)
 
 
 def normalised(path: Path) -> list[str]:
@@ -46,7 +48,9 @@ for language, copies in GROUPS.items():
         if diff:
             failed = True
             sys.stdout.writelines(diff)
-            print(f"\n{language}: client copies differ (beyond USER_AGENT); change every copy.")
+            print(
+                f"\n{language}: client copies differ (beyond USER_AGENT); change every copy."
+            )
         else:
             print(f"{language}: client copies in sync ({len(copies)} packages).")
 

@@ -46,8 +46,14 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "fix": "npm run format && npm run lint:fix",
     "test": "vitest run",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run check"
   },
   "peerDependencies": {
     "@llamaindex/core": "^0.6.0"
@@ -56,9 +62,16 @@
     "fflate": "^0.8.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@llamaindex/core": "^0.6.23",
     "@types/node": "^24.19.5",
-    "typescript": "^7.0.2",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
