@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded pull request runs are cancelled; every commit on main keeps its result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   client-sync:
@@ -98,10 +99,8 @@ jobs:
         include:
           - package: llamaindex/typescript
             name: llamaindex-readers-pline
-            peer: '@llamaindex/core'
           - package: langchain/typescript
             name: langchain-pline
-            peer: '@langchain/core'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -120,13 +119,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      # Installs the tarball the way a user would, with its peer dependency, then imports it.
+      # Installs the tarball the way a user would, then imports it. npm installs the peer
+      # dependency (@llamaindex/core / @langchain/core) within the package's own range.
       - name: Install and import on Node 20
         working-directory: ${{ runner.temp }}
         run: |
           mkdir app && cd app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund "$RUNNER_TEMP"/*.tgz '${{ matrix.peer }}'
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/*.tgz
           node --input-type=module -e "
             const m = await import('${{ matrix.name }}');
             new m.PlineClient({ apiKey: 'test' });

@@ -38,7 +38,7 @@ import { PlineLoader } from 'langchain-pline';
 
 // One page as Markdown (the default output for scrape / batch_scrape)
 const docs = await new PlineLoader('https://example.com/pricing').load();
-// ...the same as new PlineLoader({ url: "https://example.com/pricing" })
+// ...the same as new PlineLoader({ url: 'https://example.com/pricing' })
 
 // A JavaScript-heavy page, fetched from the US
 const app = await new PlineLoader('https://example.com/app', {

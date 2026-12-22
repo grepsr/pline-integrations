@@ -38,7 +38,7 @@ import { PlineReader } from 'llamaindex-readers-pline';
 
 // One page as Markdown (the default output for scrape / batch_scrape)
 const docs = await new PlineReader().loadData('https://example.com/pricing');
-// ...the same as loadData({ url: "https://example.com/pricing" })
+// ...the same as loadData({ url: 'https://example.com/pricing' })
 
 // A JavaScript-heavy page, fetched from the US
 const app = await new PlineReader({ params: { js_render: true, geolocation: 'US' } }).loadData({

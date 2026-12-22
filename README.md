@@ -1,6 +1,7 @@
 # pline.ai integrations
 
 [![PyPI: llama-index-readers-pline](https://img.shields.io/pypi/v/llama-index-readers-pline.svg?label=llama-index-readers-pline)](https://pypi.org/project/llama-index-readers-pline/)
+[![npm: llamaindex-readers-pline](https://img.shields.io/npm/v/llamaindex-readers-pline.svg?label=llamaindex-readers-pline)](https://www.npmjs.com/package/llamaindex-readers-pline)
 [![CI](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -10,7 +11,7 @@ crawl, map and search). API reference: [apidocs.pline.ai](https://apidocs.pline.
 | Framework | Language | Package | Folder | Status |
 |---|---|---|---|---|
 | LlamaIndex | Python | `llama-index-readers-pline` (PyPI) | [`llamaindex/python`](llamaindex/python) | [Published](https://pypi.org/project/llama-index-readers-pline/) |
-| LlamaIndex | TypeScript | `llamaindex-readers-pline` (npm) | [`llamaindex/typescript`](llamaindex/typescript) | Implemented, not yet published |
+| LlamaIndex | TypeScript | `llamaindex-readers-pline` (npm) | [`llamaindex/typescript`](llamaindex/typescript) | [Published](https://www.npmjs.com/package/llamaindex-readers-pline) |
 | LangChain | Python | `langchain-pline` (PyPI): document loader + agent tools | [`langchain/python`](langchain/python) | Implemented, not yet published |
 | LangChain | TypeScript | `langchain-pline` (npm): document loader + agent tools | [`langchain/typescript`](langchain/typescript) | Implemented, not yet published |
 
@@ -66,6 +67,10 @@ builds and uploads; run it by hand from the Actions tab for a dry run that publi
 |---|---|---|
 | `llama-index-readers-pline` (PyPI) | [`publish-llamaindex-python.yml`](.github/workflows/publish-llamaindex-python.yml) | `llamaindex-python-v<version>` |
 | `llamaindex-readers-pline` (npm) | [`publish-llamaindex-typescript.yml`](.github/workflows/publish-llamaindex-typescript.yml) | `llamaindex-typescript-v<version>` |
+
+npm only lets a trusted publisher publish a package that already exists, so the first npm version
+of a package is published by hand (`npm publish` in its folder) and its trusted publisher is then
+set up as described at the top of its workflow. Tag releases work from the second version on.
 
 To release, bump the version (`pyproject.toml` then `uv lock`, or `npm version patch --no-git-tag-version`),
 commit and push, then push the matching tag, for example:
