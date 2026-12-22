@@ -1,0 +1,50 @@
+name: Publish llama-index-readers-pline
+
+on:
+  push:
+    tags:
+      - "llamaindex-python-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/llama-index-readers-pline/
+    permissions:
+      id-token: write # PyPI trusted publishing
+    defaults:
+      run:
+        working-directory: llamaindex/python
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v10
+
+      - name: Check the tag matches the package version
+        run: |
+          version=$(uv version --short)
+          if [ "${GITHUB_REF_NAME}" != "llamaindex-python-v${version}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version ${version} in pyproject.toml" >&2
+            exit 1
+          fi
+
+      - name: Test
+        run: |
+          uv sync --locked
+          uv run pytest
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy llama_index
+          python3 ../../scripts/check_client_sync.py
+
+      - name: Build
+        run: uv build
+
+      - name: Publish
+        run: uv publish

@@ -5,7 +5,7 @@ crawl, map and search). API reference: [apidocs.pline.ai](https://apidocs.pline.
 
 | Framework | Language | Package | Folder | Status |
 |---|---|---|---|---|
-| LlamaIndex | Python | `llama-index-readers-pline` (PyPI) | [`llamaindex/python`](llamaindex/python) | Implemented, not yet published |
+| LlamaIndex | Python | `llama-index-readers-pline` (PyPI) | [`llamaindex/python`](llamaindex/python) | [Published](https://pypi.org/project/llama-index-readers-pline/) |
 | LlamaIndex | TypeScript | `llamaindex-readers-pline` (npm) | [`llamaindex/typescript`](llamaindex/typescript) | Implemented, not yet published |
 | LangChain | Python | `langchain-pline` (PyPI): document loader + agent tools | [`langchain/python`](langchain/python) | Implemented, not yet published |
 | LangChain | TypeScript | `langchain-pline` (npm): document loader + agent tools | [`langchain/typescript`](langchain/typescript) | Implemented, not yet published |
@@ -33,3 +33,16 @@ framework's package. Keep each language's copies identical:
 ```bash
 python3 scripts/check_client_sync.py
 ```
+
+## Releasing
+
+`llama-index-readers-pline` is published to PyPI by GitHub Actions
+([`publish-llamaindex-python.yml`](.github/workflows/publish-llamaindex-python.yml)) through
+PyPI trusted publishing, so no token is stored anywhere. To release, bump `version` in
+`llamaindex/python/pyproject.toml`, commit, then push a matching tag:
+
+```bash
+git tag llamaindex-python-v0.1.1 && git push origin llamaindex-python-v0.1.1
+```
+
+The workflow runs the tests, checks that the tag matches `version`, builds and uploads.

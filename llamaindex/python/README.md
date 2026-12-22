@@ -163,12 +163,3 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run mypy llama_index
 ```
-
-## Publishing
-
-```bash
-uv build                       # dist/*.whl and dist/*.tar.gz
-uv publish --token "$PYPI_TOKEN"
-```
-
-Bump `version` in `pyproject.toml` before each release.
