@@ -139,7 +139,7 @@ LLM input.
 
 ### Same behaviour as the Python package
 
-[`llama-index-readers-pline`](../python) (PyPI) behaves the same way: same modes, defaults, document
+[`llama-index-readers-pline`](https://pypi.org/project/llama-index-readers-pline/) (PyPI) behaves the same way: same modes, defaults, document
 ids, metadata keys and skip rules. Option names follow each language's convention:
 
 | Python | TypeScript |
@@ -211,11 +211,4 @@ npm install
 npm test            # vitest, all HTTP mocked
 npm run typecheck
 npm run build       # dist/ (ESM + type declarations)
-```
-
-## Publishing
-
-```bash
-npm version patch   # or minor / major
-npm publish         # runs typecheck, tests and build first (prepublishOnly)
 ```
