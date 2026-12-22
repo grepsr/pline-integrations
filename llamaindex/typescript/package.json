@@ -1,6 +1,6 @@
 {
   "name": "llamaindex-readers-pline",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LlamaIndex.TS reader for the pline.ai web data API: scrape, batch scrape, crawl, map and search",
   "license": "MIT",
   "author": "Grepsr",
