@@ -210,15 +210,6 @@ python3 ../../scripts/check_client_sync.py # client.py must match the LlamaIndex
 `langchain_pline/client.py` is shared with `llamaindex/python` as a copy (only `USER_AGENT` differs);
 change both together.
 
-## Publishing
-
-```bash
-uv build
-uv publish --token "$PYPI_TOKEN"
-```
-
-Bump `version` in `pyproject.toml` before each release.
-
 ## License
 
 [MIT](https://github.com/grepsr/pline-integrations/blob/main/langchain/python/LICENSE)

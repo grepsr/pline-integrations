@@ -1,0 +1,77 @@
+# Publishes langchain-pline to PyPI.
+#   - Push a tag `langchain-python-v<version>` (matching pyproject.toml) to publish.
+#   - Run it by hand (Actions → Publish langchain-pline (PyPI) → Run workflow) for a dry run
+#     that checks and builds everything without publishing.
+#
+# Uses PyPI trusted publishing (OIDC): PyPI trusts this workflow, so no API token is stored.
+# PyPI accepts a trusted publisher before the project exists, so the first release can go
+# through this workflow too:
+#   - New project: pypi.org → Your account → Publishing → add a pending publisher with
+#     project `langchain-pline`, owner `grepsr`, repository `pline-integrations`,
+#     workflow `publish-langchain-python.yml`, environment `pypi`.
+#   - Existing project: the project → Manage → Publishing, with the same values.
+name: Publish langchain-pline (PyPI)
+
+on:
+  push:
+    tags: ['langchain-python-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: langchain/python
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # setup-uv publishes only exact release tags, no floating major tag such as `v10`.
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Check the tag matches the package version
+        if: github.event_name == 'push'
+        run: |
+          version="$(uv version --short)"
+          if [ "$GITHUB_REF_NAME" != "langchain-python-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match pyproject.toml version $version; expected langchain-python-v$version."
+            exit 1
+          fi
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy langchain_pline
+      # Unit tests only; the live integration tests need a pline.ai API key.
+      - run: uv run pytest -q
+      - run: python3 ../../scripts/check_client_sync.py
+      - name: Build the sdist and wheel
+        run: uv build
+      - name: Smoke-test the wheel in a clean environment
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import langchain_pline"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: langchain/python/dist
+          retention-days: 7
+
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/langchain-pline/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+      # Also uploads signed attestations of where the files were built.
+      - uses: pypa/gh-action-pypi-publish@v1.14.3

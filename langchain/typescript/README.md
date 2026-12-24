@@ -228,13 +228,6 @@ python3 ../../scripts/check_client_sync.py   # src/client.ts must match the Llam
 `src/client.ts` is shared with `llamaindex/typescript` as a copy (only `USER_AGENT` differs); change
 both together.
 
-## Publishing
-
-```bash
-npm version patch   # or minor / major
-npm publish         # runs typecheck, tests and build first (prepublishOnly)
-```
-
 ## License
 
 [MIT](https://github.com/grepsr/pline-integrations/blob/main/langchain/typescript/LICENSE)

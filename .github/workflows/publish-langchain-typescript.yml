@@ -1,0 +1,76 @@
+# Publishes langchain-pline to npm.
+#   - Push a tag `langchain-typescript-v<version>` (matching package.json) to publish.
+#   - Run it by hand (Actions → Publish langchain-pline (npm) → Run workflow) for a dry run
+#     that checks and packs everything without publishing.
+#
+# Uses npm trusted publishing (OIDC): npm trusts this workflow, so no token is stored, and
+# npm attaches provenance to each release automatically. npm can only connect a trusted
+# publisher to a package that already exists, so:
+#   1. Publish the first version by hand, from langchain/typescript: `npm publish`.
+#   2. GitHub: Settings → Environments → `npm` (it already exists for the LlamaIndex
+#      package). Add required reviewers if every release should need an approval.
+#   3. npmjs.com → langchain-pline → Settings → Trusted publishing → GitHub Actions:
+#      organization `grepsr`, repository `pline-integrations`, workflow
+#      `publish-langchain-typescript.yml`, environment `npm`.
+name: Publish langchain-pline (npm)
+
+on:
+  push:
+    tags: ['langchain-typescript-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Check and publish
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: langchain/typescript
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: langchain/typescript/package-lock.json
+      - name: Check npm can use trusted publishing
+        run: |
+          # Trusted publishing needs npm 11.5.1 or later.
+          npm_version="$(npm --version)"
+          if ! node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const atLeast = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+            process.exit(atLeast ? 0 : 1);
+          ' "$npm_version"; then
+            echo "::error::npm $npm_version is too old for trusted publishing; 11.5.1 or later is needed."
+            exit 1
+          fi
+      - name: Check the tag matches the package version
+        if: github.event_name == 'push'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$GITHUB_REF_NAME" != "langchain-typescript-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version; expected langchain-typescript-v$version."
+            exit 1
+          fi
+      - run: npm ci
+      # Format, lint, typecheck, test and build: what `prepublishOnly` runs.
+      - run: npm run check
+      - run: python3 ../../scripts/check_client_sync.py
+      # The checks above already ran, so the lifecycle scripts are skipped here.
+      - name: Publish
+        if: github.event_name == 'push'
+        run: npm publish --ignore-scripts
+      - name: Dry run
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --ignore-scripts
