@@ -2,6 +2,8 @@
 
 [![PyPI: llama-index-readers-pline](https://img.shields.io/pypi/v/llama-index-readers-pline.svg?label=llama-index-readers-pline)](https://pypi.org/project/llama-index-readers-pline/)
 [![npm: llamaindex-readers-pline](https://img.shields.io/npm/v/llamaindex-readers-pline.svg?label=llamaindex-readers-pline)](https://www.npmjs.com/package/llamaindex-readers-pline)
+[![PyPI: langchain-pline](https://img.shields.io/pypi/v/langchain-pline.svg?label=langchain-pline%20%28PyPI%29)](https://pypi.org/project/langchain-pline/)
+[![npm: langchain-pline](https://img.shields.io/npm/v/langchain-pline.svg?label=langchain-pline%20%28npm%29)](https://www.npmjs.com/package/langchain-pline)
 [![CI](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/grepsr/pline-integrations/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -12,8 +14,8 @@ crawl, map and search). API reference: [apidocs.pline.ai](https://apidocs.pline.
 |---|---|---|---|---|
 | LlamaIndex | Python | `llama-index-readers-pline` (PyPI) | [`llamaindex/python`](llamaindex/python) | [Published](https://pypi.org/project/llama-index-readers-pline/) |
 | LlamaIndex | TypeScript | `llamaindex-readers-pline` (npm) | [`llamaindex/typescript`](llamaindex/typescript) | [Published](https://www.npmjs.com/package/llamaindex-readers-pline) |
-| LangChain | Python | `langchain-pline` (PyPI): document loader + agent tools | [`langchain/python`](langchain/python) | Implemented, not yet published |
-| LangChain | TypeScript | `langchain-pline` (npm): document loader + agent tools | [`langchain/typescript`](langchain/typescript) | Implemented, not yet published |
+| LangChain | Python | `langchain-pline` (PyPI): document loader + agent tools | [`langchain/python`](langchain/python) | [Published](https://pypi.org/project/langchain-pline/) |
+| LangChain | TypeScript | `langchain-pline` (npm): document loader + agent tools | [`langchain/typescript`](langchain/typescript) | [Published](https://www.npmjs.com/package/langchain-pline) |
 
 ## Layout
 
